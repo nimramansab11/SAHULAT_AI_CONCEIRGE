@@ -1,15 +1,21 @@
 
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-POLICY_FILE = (
-    BASE_DIR
-    / "data"
-    / "Sahulat_Data_Pack"
-    / "clean"
-    / "sahulat_policies_faq.md"
-)
+if os.getenv("VERCEL"):
+    POLICY_FILE = (
+        BASE_DIR / "deployment_data" / "sahulat_policies_faq.md"
+    )
+else:
+    POLICY_FILE = (
+        BASE_DIR
+        / "data"
+        / "Sahulat_Data_Pack"
+        / "clean"
+        / "sahulat_policies_faq.md"
+    )
 
 
 def get_policy_information(query):

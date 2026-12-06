@@ -1,4 +1,5 @@
 
+import os
 from database.database import get_db
 
 SESSION_SPENDING_LIMIT = 15000
@@ -10,6 +11,13 @@ def process_payment(
     session_id,
     confirmed=False
 ):
+    # Disable online payments on Vercel
+    if os.getenv("VERCEL"):
+        return {
+            "success": False,
+            "message": "Online payments are temporarily unavailable."
+        }
+
     if not confirmed:
         return {
             "success": False,

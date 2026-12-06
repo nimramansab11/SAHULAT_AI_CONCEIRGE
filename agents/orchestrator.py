@@ -1,8 +1,10 @@
 
+import os
+import re
 from typing import TypedDict, Optional
 from pathlib import Path
-import pandas as pd
 
+import pandas as pd
 from langgraph.graph import StateGraph, END
 
 from agents.home_service_agents import home_service_agent
@@ -10,14 +12,21 @@ from agents.health_agent import health_agent
 from agents.policy_agent import policy_agent
 
 
-# Load actual dataset
+# Dataset paths
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data" / "Sahulat_Data_Pack" / "clean"
 
+if os.getenv("VERCEL"):
+    DATA_DIR = BASE_DIR / "deployment_data"
+else:
+    DATA_DIR = BASE_DIR / "data" / "Sahulat_Data_Pack" / "clean"
+
+
+# Load datasets
 services_df = pd.read_csv(DATA_DIR / "services.csv")
 providers_df = pd.read_csv(DATA_DIR / "providers.csv")
 
 
+# LangGraph state
 class SahulatState(TypedDict):
     user_message: str
     intent: str
@@ -26,37 +35,44 @@ class SahulatState(TypedDict):
     result: dict
 
 
+# Identify service
 def extract_service(message):
-    """Identify service using actual dataset service names."""
-
     message_lower = message.lower()
 
-    for service in services_df["service_name"].dropna():
-        if service.lower() in message_lower:
+    # First check actual service names
+    service_names = sorted(
+        services_df["service_name"].dropna().unique(),
+        key=len,
+        reverse=True
+    )
+
+    for service in service_names:
+        if str(service).lower() in message_lower:
             return service
 
     # Common alternative phrases
     aliases = {
-        "ac": "AC Repair",
         "air conditioner": "AC Repair",
-        "doctor": "GP Consultation",
         "general physician": "GP Consultation",
+        "doctor": "GP Consultation",
         "dentist": "Dental Check-up",
         "cleaning": "Deep Cleaning",
         "electrician": "Electrician",
         "plumber": "Plumber",
+        "ac": "AC Repair",
     }
 
     for phrase, service in aliases.items():
-        if phrase in message_lower:
+        pattern = r"\b" + re.escape(phrase) + r"\b"
+
+        if re.search(pattern, message_lower):
             return service
 
     return None
 
 
+# Identify area
 def extract_area(message):
-    """Identify area using provider dataset."""
-
     message_lower = message.lower()
 
     all_areas = set()
@@ -64,6 +80,7 @@ def extract_area(message):
     for areas in providers_df["areas_served"].dropna():
         for area in str(areas).split(";"):
             area = area.strip()
+
             if area:
                 all_areas.add(area)
 
@@ -74,17 +91,30 @@ def extract_area(message):
     return None
 
 
+# Route user request
 def route_request(state: SahulatState):
     message = state["user_message"].lower()
 
     policy_words = [
-        "refund", "cancel", "cancellation",
-        "reschedule", "policy", "complaint",
-        "support", "payment"
+        "refund",
+        "cancel",
+        "cancellation",
+        "reschedule",
+        "policy",
+        "complaint",
+        "support",
+        "payment"
     ]
 
-    service_name = extract_service(message)
-    area = extract_area(message)
+    service_name = (
+        state.get("service_name")
+        or extract_service(message)
+    )
+
+    area = (
+        state.get("area")
+        or extract_area(message)
+    )
 
     health_services = [
         "GP Consultation",
@@ -95,8 +125,10 @@ def route_request(state: SahulatState):
 
     if any(word in message for word in policy_words):
         intent = "policy"
+
     elif service_name in health_services:
         intent = "health"
+
     else:
         intent = "home_service"
 
@@ -107,7 +139,9 @@ def route_request(state: SahulatState):
     }
 
 
+# Home service agent
 def run_home_service(state: SahulatState):
+
     if not state.get("service_name") or not state.get("area"):
         return {
             "result": {
@@ -127,7 +161,9 @@ def run_home_service(state: SahulatState):
     }
 
 
+# Health agent
 def run_health(state: SahulatState):
+
     if not state.get("service_name") or not state.get("area"):
         return {
             "result": {
@@ -147,13 +183,17 @@ def run_health(state: SahulatState):
     }
 
 
+# Policy agent
 def run_policy(state: SahulatState):
+
     return {
         "result": policy_agent(state["user_message"])
     }
 
 
+# Build LangGraph workflow
 def build_graph():
+
     graph = StateGraph(SahulatState)
 
     graph.add_node("router", route_request)
@@ -180,10 +220,13 @@ def build_graph():
     return graph.compile()
 
 
+# Initialize graph
 sahulat_graph = build_graph()
 
 
+# Main agent function
 def run_sahulat_agent(user_message, service_name=None, area=None):
+
     initial_state = {
         "user_message": user_message,
         "intent": "",

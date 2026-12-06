@@ -1,22 +1,27 @@
 
-import pandas as pd
+import os
 from pathlib import Path
 
-# Original Sahulat dataset location
-DATA_DIR = (
-    Path(__file__).resolve().parent.parent
-    / "data"
-    / "Sahulat_Data_Pack"
-    / "clean"
-)
+import pandas as pd
+
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+if os.getenv("VERCEL"):
+    DATA_DIR = BASE_DIR / "deployment_data"
+else:
+    DATA_DIR = (
+        BASE_DIR / "data" / "Sahulat_Data_Pack" / "clean"
+    )
 
 PROVIDERS_FILE = DATA_DIR / "providers.csv"
-SERVICES_FILE = DATA_DIR / "services.csv"
 AVAILABILITY_FILE = DATA_DIR / "provider_availability.csv"
+SERVICES_FILE = DATA_DIR / "services.csv"
 
 
 def load_data():
-    """Load original Sahulat CSV files."""
+    """Load provider, service and availability datasets."""
+
     providers = pd.read_csv(PROVIDERS_FILE)
     services = pd.read_csv(SERVICES_FILE)
     availability = pd.read_csv(AVAILABILITY_FILE)
@@ -25,91 +30,108 @@ def load_data():
 
 
 def search_providers(
-    service_name,
+    service_name=None,
     area=None,
-    min_rating=0,
-    verified_only=True
+    verified_only=False
 ):
-    """Search providers by service, area and rating."""
+    """Search providers by service and area."""
 
-    providers, services, _ = load_data()
+    try:
+        providers, services, availability = load_data()
 
-    # Connect providers with service information
-    data = providers.merge(
-        services,
-        on="service_id",
-        how="left",
-        suffixes=("_provider", "_service")
-    )
+        if service_name:
+            service_match = services[
+                services["service_name"].str.lower()
+                == service_name.lower()
+            ]
 
-    # Filter by service name
-    if service_name:
-        data = data[
-            data["service_name"].str.contains(
-                service_name,
-                case=False,
-                na=False
+            if service_match.empty:
+                return {
+                    "success": False,
+                    "message": "Service not found."
+                }
+
+            service_id = service_match.iloc[0]["service_id"]
+
+            providers = providers[
+                providers["service_id"].astype(str) == str(service_id)
+            ] if "service_id" in providers.columns else providers
+
+        if area:
+            providers = providers[
+                providers["areas_served"].fillna("").str.contains(
+                    area,
+                    case=False,
+                    regex=False
+                )
+            ]
+
+        if verified_only and "verified" in providers.columns:
+            providers = providers[
+                providers["verified"].astype(str).str.lower()
+                .isin(["true", "1", "yes"])
+            ]
+
+        if providers.empty:
+            return {
+                "success": True,
+                "providers": [],
+                "message": "No matching providers found."
+            }
+
+        return {
+            "success": True,
+            "providers": providers.head(20).to_dict(
+                orient="records"
             )
+        }
+
+    except Exception:
+        return {
+            "success": False,
+            "message": "Provider search is temporarily unavailable."
+        }
+
+
+def get_provider_availability(
+    provider_id,
+    booking_date=None
+):
+    """Get available slots for a provider."""
+
+    try:
+        providers, services, availability = load_data()
+
+        result = availability[
+            availability["provider_id"].astype(str)
+            == str(provider_id)
         ]
 
-    # Filter by area
-    if area:
-        data = data[
-            data["areas_served"].str.contains(
-                area,
-                case=False,
-                na=False
-            )
-        ]
+        if booking_date and "date" in result.columns:
+            result = result[
+                result["date"].astype(str) == str(booking_date)
+            ]
 
-    # Filter by minimum rating
-    data["rating_avg"] = pd.to_numeric(
-        data["rating_avg"],
-        errors="coerce"
-    )
+        if "status" in result.columns:
+            result = result[
+                result["status"].astype(str).str.lower()
+                .isin(["available", "open"])
+            ]
 
-    data = data[data["rating_avg"] >= min_rating]
+        if result.empty:
+            return {
+                "success": True,
+                "slots": [],
+                "message": "No available slots found."
+            }
 
-    # Filter verified providers
-    if verified_only:
-        data = data[
-            data["verified"].astype(str).str.lower()
-            .isin(["true", "1", "yes"])
-        ]
+        return {
+            "success": True,
+            "slots": result.to_dict(orient="records")
+        }
 
-    data = data.sort_values(
-        by="rating_avg",
-        ascending=False
-    )
-
-    results = data[
-        [
-            "provider_id",
-            "provider_name",
-            "service_name",
-            "areas_served",
-            "rating_avg",
-            "years_experience",
-            "verified",
-            "min_price_pkr",
-            "max_price_pkr"
-        ]
-    ]
-
-    return results.fillna("").to_dict(orient="records")
-
-
-def get_provider_availability(provider_id, date=None):
-    """Get available dates and time slots for a provider."""
-
-    _, _, availability = load_data()
-
-    results = availability[
-        availability["provider_id"].astype(str)
-        == str(provider_id)
-    ].copy()
-
-    if date:
-        results = results[results["date"].astype(str) == str(date)]
-
-    return results.to_dict(orient="records")
+    except Exception:
+        return {
+            "success": False,
+            "message": "Availability is temporarily unavailable."
+        }

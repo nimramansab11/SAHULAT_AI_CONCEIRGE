@@ -1,4 +1,5 @@
 
+import os
 import pandas as pd
 from pathlib import Path
 from datetime import datetime
@@ -21,6 +22,13 @@ def create_booking(
     amount,
     confirmed=False
 ):
+    # Disable online booking on Vercel
+    if os.getenv("VERCEL"):
+        return {
+            "success": False,
+            "message": "Online booking is temporarily unavailable."
+        }
+
     # Require customer confirmation
     if not confirmed:
         return {
@@ -81,7 +89,7 @@ def create_booking(
 
     provider_row = provider.iloc[0]
 
-    # Only verified providers can be booked
+    # Verify provider
     if str(provider_row["verified"]).strip().lower() not in [
         "true", "1", "yes"
     ]:
@@ -194,6 +202,13 @@ def create_booking(
 
 
 def cancel_booking(booking_id, customer_id, confirmed=False):
+
+    # Disable online cancellation on Vercel
+    if os.getenv("VERCEL"):
+        return {
+            "success": False,
+            "message": "Online cancellation is temporarily unavailable."
+        }
 
     if not confirmed:
         return {
