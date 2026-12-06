@@ -44,7 +44,8 @@ class ChatRequest(BaseModel):
 
 @app.on_event("startup")
 def startup():
-    init_db()
+    if not os.getenv("VERCEL"):
+        init_db()
 
 
 @app.get("/")
