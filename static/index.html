@@ -1,0 +1,435 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sahulat AI | Your Everyday Concierge</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i data-lucide="flower-2"></i>
+            </div>
+            <div>
+                <h2>Sahulat<span>.</span></h2>
+                <small>AI CONCIERGE</small>
+            </div>
+        </div>
+
+        <div class="sidebar-label">WORKSPACE</div>
+
+        <nav class="navigation">
+            <a href="#" class="nav-link active" data-page="overview">
+                <i data-lucide="layout-dashboard"></i>
+                Overview
+            </a>
+
+            <a href="#" class="nav-link" data-page="assistant">
+                <i data-lucide="messages-square"></i>
+                AI Concierge
+                <span class="nav-dot"></span>
+            </a>
+
+            <a href="#" class="nav-link" data-page="services">
+                <i data-lucide="grid-2x2"></i>
+                Explore Services
+            </a>
+
+            <a href="#" class="nav-link" data-page="bookings">
+                <i data-lucide="calendar-check"></i>
+                My Bookings
+            </a>
+
+            <div class="sidebar-label">MANAGEMENT</div>
+
+            <a href="#" class="nav-link" data-page="wallet">
+                <i data-lucide="wallet"></i>
+                Smart Wallet
+            </a>
+
+            <a href="#" class="nav-link" data-page="activity">
+                <i data-lucide="activity"></i>
+                Agent Activity
+            </a>
+
+            <a href="#" class="nav-link" data-page="support">
+                <i data-lucide="shield-check"></i>
+                Help & Support
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="help-card">
+                <div class="help-icon">
+                    <i data-lucide="sparkles"></i>
+                </div>
+                <h4>Need a little help?</h4>
+                <p>Your AI concierge is always ready to assist.</p>
+                <button onclick="openAssistant()">Talk to Sahulat <i data-lucide="arrow-up-right"></i></button>
+            </div>
+
+            <div class="profile">
+                <div class="avatar">N</div>
+                <div class="profile-info">
+                    <strong>Welcome Guest</strong>
+                    <small>Personal Account</small>
+                </div>
+                <i data-lucide="more-horizontal"></i>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <div class="breadcrumb">Workspace <span>/</span> Overview</div>
+                <h3 id="page-heading">Good day! <span>Welcome to Sahulat.</span></h3>
+            </div>
+
+            <div class="topbar-right">
+                <div class="status-pill">
+                    <span></span> All systems operational
+                </div>
+                <button class="icon-button" aria-label="Notifications">
+                    <i data-lucide="bell"></i>
+                </button>
+            </div>
+        </header>
+
+
+        <!-- OVERVIEW PAGE -->
+        <section class="page-section active" id="overview">
+
+            <div class="hero-banner">
+                <div class="hero-content">
+                    <span class="eyebrow"><i data-lucide="sparkles"></i> YOUR PERSONAL AI CONCIERGE</span>
+
+                    <h1>Your everyday life,<br><em>made easier.</em></h1>
+
+                    <p>From finding trusted professionals to managing appointments, let Sahulat take care of the little things.</p>
+
+                    <button class="primary-button" onclick="openAssistant()">
+                        Start a conversation
+                        <i data-lucide="arrow-up-right"></i>
+                    </button>
+                </div>
+
+                <div class="hero-art">
+                    <div class="orbit orbit-one"></div>
+                    <div class="orbit orbit-two"></div>
+                    <div class="hero-center">
+                        <i data-lucide="flower-2"></i>
+                    </div>
+                    <div class="floating-icon icon-home"><i data-lucide="house"></i></div>
+                    <div class="floating-icon icon-heart"><i data-lucide="heart-pulse"></i></div>
+                    <div class="floating-icon icon-wallet"><i data-lucide="wallet"></i></div>
+                    <div class="floating-icon icon-shield"><i data-lucide="shield-check"></i></div>
+                </div>
+            </div>
+
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">WHAT CAN WE HELP WITH?</span>
+                    <h2>Everything you need, <em>in one place.</em></h2>
+                </div>
+                <a href="#" onclick="showPage('services'); return false;">Explore all services <i data-lucide="arrow-up-right"></i></a>
+            </div>
+
+
+            <div class="service-grid">
+
+                <div class="service-card home-card">
+                    <div class="service-top">
+                        <div class="service-icon"><i data-lucide="house"></i></div>
+                        <span class="service-number">01</span>
+                    </div>
+                    <h3>Home Services</h3>
+                    <p>Repairs, cleaning, plumbing and trusted professionals for your home.</p>
+                    <button onclick="askService('I need a home service')">Find a professional <i data-lucide="arrow-up-right"></i></button>
+                </div>
+
+                <div class="service-card health-card">
+                    <div class="service-top">
+                        <div class="service-icon"><i data-lucide="heart-pulse"></i></div>
+                        <span class="service-number">02</span>
+                    </div>
+                    <h3>Healthcare</h3>
+                    <p>Find healthcare providers, lab tests and consultation appointments.</p>
+                    <button onclick="askService('I need a healthcare appointment')">Find healthcare <i data-lucide="arrow-up-right"></i></button>
+                </div>
+
+                <div class="service-card wallet-card">
+                    <div class="service-top">
+                        <div class="service-icon"><i data-lucide="wallet"></i></div>
+                        <span class="service-number">03</span>
+                    </div>
+                    <h3>Smart Wallet</h3>
+                    <p>Manage simulated payments with transparent session spending limits.</p>
+                    <button onclick="showPage('wallet')">Manage wallet <i data-lucide="arrow-up-right"></i></button>
+                </div>
+
+                <div class="service-card support-card">
+                    <div class="service-top">
+                        <div class="service-icon"><i data-lucide="shield-check"></i></div>
+                        <span class="service-number">04</span>
+                    </div>
+                    <h3>Policy & Support</h3>
+                    <p>Get answers about cancellations, refunds and customer support.</p>
+                    <button onclick="askService('Tell me about Sahulat refund and cancellation policies')">Get assistance <i data-lucide="arrow-up-right"></i></button>
+                </div>
+
+            </div>
+
+
+            <div class="lower-grid">
+
+                <div class="welcome-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <span class="eyebrow">THE SMARTER WAY</span>
+                            <h2>How Sahulat works</h2>
+                        </div>
+                        <i data-lucide="workflow"></i>
+                    </div>
+
+                    <div class="steps">
+                        <div class="step">
+                            <span>01</span>
+                            <div>
+                                <strong>Tell us what you need</strong>
+                                <p>Simply describe your request in everyday language.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <span>02</span>
+                            <div>
+                                <strong>AI finds the right solution</strong>
+                                <p>Specialized agents handle your request intelligently.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <span>03</span>
+                            <div>
+                                <strong>You stay in control</strong>
+                                <p>Review details and confirm before any booking or payment.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="quick-chat-panel">
+                    <span class="eyebrow">QUICK ASSISTANCE</span>
+                    <h2>What is on your mind?</h2>
+                    <p>Choose a question to get started with your AI concierge.</p>
+
+                    <button onclick="askService('Find an electrician for my home')">
+                        <i data-lucide="zap"></i> Find an electrician
+                        <i data-lucide="arrow-up-right"></i>
+                    </button>
+
+                    <button onclick="askService('I want to book a GP consultation')">
+                        <i data-lucide="stethoscope"></i> Book a doctor
+                        <i data-lucide="arrow-up-right"></i>
+                    </button>
+
+                    <button onclick="askService('What is the refund policy?')">
+                        <i data-lucide="circle-help"></i> Ask about refunds
+                        <i data-lucide="arrow-up-right"></i>
+                    </button>
+                </div>
+
+            </div>
+
+            <footer>
+                <span>© 2026 Sahulat AI Concierge</span>
+                <span>Designed to make everyday life simpler. <i data-lucide="heart"></i></span>
+            </footer>
+
+        </section>
+
+
+        <!-- AI ASSISTANT PAGE -->
+        <section class="page-section" id="assistant">
+
+            <div class="chat-layout">
+                <div class="chat-main">
+
+                    <div class="chat-header">
+                        <div class="assistant-avatar"><i data-lucide="flower-2"></i></div>
+                        <div>
+                            <h2>Sahulat Assistant</h2>
+                            <span><span class="online-dot"></span> AI Concierge · Online</span>
+                        </div>
+                        <button class="icon-button" onclick="newChat()" title="New conversation">
+                            <i data-lucide="plus"></i>
+                        </button>
+                    </div>
+
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="message assistant-message">
+                            <div class="message-avatar"><i data-lucide="flower-2"></i></div>
+                            <div class="message-content">
+                                <span class="message-author">Sahulat Assistant</span>
+                                <div class="message-bubble">
+                                    Hello! Welcome to Sahulat. 🌿<br><br>
+                                    I'm your personal AI concierge. I can help you find home services, healthcare appointments, and answer questions about our policies.<br><br>
+                                    What can I help you with today?
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="suggestion-row">
+                        <button onclick="askService('I need AC repair')">AC repair</button>
+                        <button onclick="askService('I need a GP Consultation')">Doctor appointment</button>
+                        <button onclick="askService('Tell me the cancellation policy')">Refund policy</button>
+                    </div>
+
+                    <form class="chat-input-area" id="chat-form">
+                        <input type="text" id="chat-input" placeholder="Tell Sahulat what you need..." autocomplete="off">
+                        <button type="submit"><i data-lucide="arrow-up"></i></button>
+                    </form>
+                    <div class="chat-disclaimer">Sahulat AI can make mistakes. Review details before confirming any action.</div>
+                </div>
+
+                <aside class="chat-info">
+                    <span class="eyebrow">YOUR AI TEAM</span>
+                    <h3>Specialists working for you.</h3>
+
+                    <div class="agent-item">
+                        <div class="agent-icon green"><i data-lucide="house"></i></div>
+                        <div><strong>Home Services Agent</strong><small>Provider discovery & availability</small></div>
+                    </div>
+
+                    <div class="agent-item">
+                        <div class="agent-icon peach"><i data-lucide="heart-pulse"></i></div>
+                        <div><strong>Health Agent</strong><small>Healthcare provider search</small></div>
+                    </div>
+
+                    <div class="agent-item">
+                        <div class="agent-icon lavender"><i data-lucide="shield-check"></i></div>
+                        <div><strong>Policy Agent</strong><small>Refunds & customer support</small></div>
+                    </div>
+
+                    <div class="privacy-note">
+                        <i data-lucide="lock-keyhole"></i>
+                        <div><strong>Your safety matters</strong><p>Bookings and payments require explicit confirmation.</p></div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+
+        <!-- SERVICES PAGE -->
+        <section class="page-section" id="services">
+            <div class="section-heading">
+                <div><span class="eyebrow">DISCOVER SAHULAT</span><h2>Explore our services</h2></div>
+            </div>
+            <div class="service-grid">
+                <div class="service-card home-card">
+                    <div class="service-icon"><i data-lucide="house"></i></div>
+                    <h3>Home Services</h3>
+                    <p>AC repair, electrician, plumbing, cleaning and more.</p>
+                    <button onclick="askService('I need a home service')">Ask Sahulat <i data-lucide="arrow-up-right"></i></button>
+                </div>
+                <div class="service-card health-card">
+                    <div class="service-icon"><i data-lucide="heart-pulse"></i></div>
+                    <h3>Healthcare</h3>
+                    <p>GP consultation, lab tests, physiotherapy and dental check-ups.</p>
+                    <button onclick="askService('I need a healthcare service')">Ask Sahulat <i data-lucide="arrow-up-right"></i></button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- BOOKINGS PAGE -->
+        <section class="page-section" id="bookings">
+            <div class="section-heading">
+                <div><span class="eyebrow">YOUR ACTIVITY</span><h2>My Bookings</h2></div>
+            </div>
+            <div class="empty-state">
+                <i data-lucide="calendar-check"></i>
+                <h3>Your bookings will appear here</h3>
+                <p>Once you make a booking, you can track it here.</p>
+                <button class="primary-button" onclick="openAssistant()">Find a service</button>
+            </div>
+        </section>
+
+
+        <!-- WALLET PAGE -->
+        <section class="page-section" id="wallet">
+            <div class="section-heading">
+                <div><span class="eyebrow">PAYMENT MANAGEMENT</span><h2>Smart Wallet</h2></div>
+            </div>
+            <div class="wallet-summary">
+                <div>
+                    <span>SESSION SPENDING LIMIT</span>
+                    <h1>PKR 15,000</h1>
+                    <p>Simulated payment limit per session</p>
+                </div>
+                <i data-lucide="wallet"></i>
+            </div>
+            <div class="privacy-note">
+                <i data-lucide="shield-check"></i>
+                <div><strong>Secure confirmation process</strong><p>Payments are simulated in this demo. No real money is transferred.</p></div>
+            </div>
+        </section>
+
+
+        <!-- ACTIVITY PAGE -->
+        <section class="page-section" id="activity">
+            <div class="section-heading">
+                <div><span class="eyebrow">SYSTEM TRANSPARENCY</span><h2>Agent Activity</h2></div>
+            </div>
+            <div class="empty-state">
+                <i data-lucide="activity"></i>
+                <h3>Agent traces and activity</h3>
+                <p>Agent execution events will be displayed here.</p>
+            </div>
+        </section>
+
+
+        <!-- SUPPORT PAGE -->
+        <section class="page-section" id="support">
+            <div class="section-heading">
+                <div><span class="eyebrow">WE ARE HERE TO HELP</span><h2>Help & Support</h2></div>
+            </div>
+            <div class="empty-state">
+                <i data-lucide="messages-square"></i>
+                <h3>How can we help you?</h3>
+                <p>Ask Sahulat about cancellation, refunds and service policies.</p>
+                <button class="primary-button" onclick="askService('Tell me about Sahulat policies')">Ask a question</button>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script src="/static/script.js"></script>
+<script>
+    lucide.createIcons();
+</script>
+
+</body>
+</html>
