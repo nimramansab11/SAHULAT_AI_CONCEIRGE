@@ -1,0 +1,10 @@
+
+fastapi
+uvicorn
+langgraph
+pandas
+numpy
+pydantic
+openpyxl
+httpx
+python-dotenv
